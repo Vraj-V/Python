@@ -1,9 +1,9 @@
 from flask import Flask
-from sqlalchemy import SQLALchemy
+from flask_sqlalchemy import SQLAlchemy
 from os import path
+from flask_login import LoginManager
 
-
-db = SQLALchemy()
+db = SQLAlchemy()
 DB_NAME = 'database.db'
 
 
@@ -22,11 +22,26 @@ def create_app():
     app.register_blueprint(auth, url_prefix='/')
 
     from .model import User, Note 
-    Create_database(app)
+    
+    create_database(app)
+
+    login_manager = LoginManager()
+    login_manager.login_view = 'auth.login'
+    login_manager.init_app(app)
+
+    @login_manager.user_loader
+    def load_user(id):
+        return User.query.get(int(id))
+
 
     return app
 
-def Create_database():
-    if not path.exists('App/' + DB_NAME):
-        db.create_all(app=app)
-        print("🔧 Database Create")
+def create_database(app):
+    with app.app_context():
+        db.create_all()
+        print("🔧 Database Create!")
+
+# def create_database(app):
+#     if not path.exists("App/" + DB_NAME):
+#         db.create_all(app=app)
+#         print("Created Database!")
